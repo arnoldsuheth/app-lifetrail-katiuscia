@@ -9,7 +9,12 @@
  <button type="submit">Entrar</button>
  <button type="button" id="esquecer" class="secundario" hidden>Esquecer dispositivo</button>
  <p id="aviso" role="status" aria-live="polite"></p>
-</form></main>
+</form>
+<form id="trava" hidden><label for="senha">Sua senha</label><input id="senha" type="password" inputmode="text" autocomplete="current-password" required>
+ <button type="submit">Entrar</button><button type="button" id="esqueci" class="secundario">Esqueci minha senha</button><p id="aviso2" role="status" aria-live="polite"></p></form>
+<form id="cria" hidden><label for="s1">Crie sua senha</label><input id="s1" type="password" autocomplete="new-password" minlength="4" required>
+ <label for="s2" style="margin-top:10px">Repita a senha</label><input id="s2" type="password" autocomplete="new-password" minlength="4" required>
+ <button type="submit">Salvar senha e entrar</button><p id="aviso3" role="status" aria-live="polite"></p></form></main>
 <script>
 (() => {
 const form=document.getElementById('acesso'),campo=document.getElementById('codigo'),aviso=document.getElementById('aviso');
@@ -19,7 +24,16 @@ function prepararPainel(html){
  for(const [de,para] of [["function fichaLoja(r){","function pessoasGerencia(registros){\n const pessoas=new Map(registros.filter(r=>r.kind==='person').map(r=>[r.id,r]));\n for(const [id,data] of Object.entries(S.gerencia.pessoas||{})){\n  const anterior=pessoas.get(id);\n  pessoas.set(id,{id,kind:'person',data:{...anterior?.data,...data}});\n }\n return [...pessoas.values()];\n}\nfunction editarPessoaGerencia(id,ferias){\n const registros=JSON.parse(document.getElementById('loja-42-privada')?.textContent||'null')?.records||[];\n const pessoa=pessoasGerencia(registros).find(r=>r.id===id)?.data||{};\n const campo=(k,t,tipo='text',obrigatorio=false)=>'<label class=\"campo\">'+t+'<input name=\"'+k+'\" type=\"'+tipo+'\" value=\"'+esc(pessoa[k]??'')+'\" '+(tipo==='text'?'maxlength=\"120\"':'')+(obrigatorio?' required':'')+'></label>';\n const periodos=Array.isArray(pessoa.vacationPeriods)?pessoa.vacationPeriods:[];\n const linha=(p={})=>'<fieldset class=\"vidro cartao\" style=\"display:grid;gap:6px\"><legend>Período de férias</legend>'+['start','end','limit'].map((k,i)=>'<label class=\"campo\">'+['Início','Fim','Prazo'][i]+'<input type=\"date\" name=\"periodo-'+k+'\" value=\"'+esc(p[k]||'')+'\"></label>').join('')+'</fieldset>';\n const campos=ferias\n  ?campo('vacationDue','Férias previstas','date')+campo('vacationLimit','Limite de férias','date')+'<div id=\"periodos-ferias\" style=\"display:grid;gap:8px\">'+periodos.map(linha).join('')+'</div><button type=\"button\" id=\"novo-periodo-ferias\" class=\"btn\">Adicionar período de férias</button><small>Para retirar um período, limpe as três datas.</small>'\n  :campo('name','Nome','text',true)+campo('fullName','Nome completo')+campo('documentName','Nome no documento')+campo('role','Função')+campo('status','Situação')+campo('employmentType','Vínculo')+campo('start','Data de admissão','date');\n dlg('<h3>'+(ferias?'Editar férias':id?'Editar cadastro geral':'Adicionar funcionário')+'</h3><form style=\"display:grid;gap:8px\">'+campos+'<p class=\"dica\" id=\"erro-cadastro\" role=\"status\"></p><button class=\"btn p\">Salvar</button><button type=\"button\" class=\"btn\" data-fechar>Cancelar</button></form>',f=>{\n  const campos=ferias?['vacationDue','vacationLimit']:['name','fullName','documentName','role','status','employmentType','start'];\n  const mudancas=Object.fromEntries(campos.map(k=>[k,String(f.get(k)||'').trim()]));\n  const erro=t=>{document.getElementById('erro-cadastro').textContent=t;return false};\n  if(!ferias&&!mudancas.name)return erro('Informe o nome do funcionário.');\n  if(ferias){\n   const finais=f.getAll('periodo-end'),limites=f.getAll('periodo-limit');\n   mudancas.vacationPeriods=f.getAll('periodo-start').map((start,i)=>({start,end:finais[i],limit:limites[i]})).filter(p=>p.start||p.end||p.limit);\n   if(mudancas.vacationPeriods.some(p=>(p.start||p.end)&&(!p.start||!p.end||p.end<p.start)))return erro('Confira as datas de início e fim de cada período.');\n  }\n  S.gerencia.pessoas??={};\n  const chave=id||'func-'+crypto.randomUUID();\n  S.gerencia.pessoas[chave]={...S.gerencia.pessoas[chave],...mudancas};\n });\n document.getElementById('novo-periodo-ferias')?.addEventListener('click',()=>document.getElementById('periodos-ferias').insertAdjacentHTML('beforeend',linha()));\n}\n\nfunction fichaLoja(r){"],["const equipe=registros.filter(r=>r.kind==='person');","const equipe=pessoasGerencia(registros);"],["<h3>Equipe da loja</h3>","<h3>Equipe da loja</h3><button type=\"button\" class=\"btn p\" data-acao=\"func-adicionar\">Adicionar funcionário</button>"],["</dl></details>`\n}\nfunction intervaloGerencia","</dl>${r.kind==='person'?`<div class=\"ger-tabs\"><button type=\"button\" class=\"btn\" data-acao=\"func-editar\" data-id=\"${esc(r.id)}\">Editar cadastro geral</button><button type=\"button\" class=\"btn\" data-acao=\"func-ferias\" data-id=\"${esc(r.id)}\">Editar férias</button></div>`:''}</details>`\n}\nfunction intervaloGerencia"],["case 'ger-aba':","case 'func-adicionar':editarPessoaGerencia('',false);return;\n case 'func-editar':editarPessoaGerencia(a.dataset.id,false);return;\n case 'func-ferias':editarPessoaGerencia(a.dataset.id,true);return;\n case 'ger-aba':"]]){if(!html.includes(de))throw Error('Versão do painel incompatível');html=html.replace(de,()=>para)}
  return html.replace(/<link rel="icon"[^>]*>/i,'').replace('</head>',"<link rel=\"icon\" type=\"image/png\" href=\"./icon-k-192.png\"><link rel=\"apple-touch-icon\" href=\"./icon-k-192.png\"><link rel=\"manifest\" href=\"./manifest.webmanifest\">"+'</head>');
 }
-let pacote, chaveLocal;
+let pacote, chaveLocal, refazer=false;
+const KS='lifetrail_katiuscia_senha',trava=document.getElementById('trava'),cria=document.getElementById('cria'),titulo=instrucao;
+const b64=a=>btoa(String.fromCharCode(...new Uint8Array(a))),de64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+const lerSenha=()=>{try{return JSON.parse(localStorage.getItem(KS)||'null')}catch{return null}};
+async function hashSenha(txt,sal){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(txt),'PBKDF2',false,['deriveBits']);return b64(await crypto.subtle.deriveBits({name:'PBKDF2',salt:sal,iterations:200000,hash:'SHA-256'},k,256))}
+function criarSenha(){return new Promise(ok=>{form.hidden=true;trava.hidden=true;cria.hidden=false;titulo.textContent=refazer?'Crie uma nova senha para abrir seu painel.':'Agora crie a sua senha. Só você vai saber.';document.getElementById('s1').focus();
+ cria.onsubmit=async e=>{e.preventDefault();const a=document.getElementById('s1').value,b=document.getElementById('s2').value,av=document.getElementById('aviso3');
+  if(a.length<4){av.textContent='Use pelo menos 4 caracteres.';return}if(a!==b){av.textContent='As senhas não são iguais.';return}
+  const sal=crypto.getRandomValues(new Uint8Array(16));localStorage.setItem(KS,JSON.stringify({s:b64(sal),h:await hashSenha(a,sal)}));refazer=false;ok()}})}
+
 const db=()=>new Promise((ok,falha)=>{
  const r=indexedDB.open('life-trail-katiuscia-acesso',1);
  r.onupgradeneeded=()=>r.result.createObjectStore('acesso');
@@ -57,6 +71,7 @@ async function abrir(chave,gravar){
   }
   const texto=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(16,28)},chave,bytes.slice(28));
   const painel=prepararPainel(new TextDecoder().decode(texto)).replace(/<\/head>/i,'<style id="trava-lateral">html,body{max-width:100%;overflow-x:clip;overscroll-behavior-x:none}</style></head>');
+  if(!lerSenha()||refazer)await criarSenha();
   if(gravar){
    try{await local('put',chave)}
    catch{salvar.checked=false;aviso.textContent='O navegador não conseguiu salvar o dispositivo. Toque em Entrar para continuar.';return}
@@ -71,6 +86,10 @@ async function abrir(chave,gravar){
 }
 form.addEventListener('submit',e=>{e.preventDefault();abrir(chaveLocal,!chaveLocal&&salvar.checked)});
 esquecer.addEventListener('click',async()=>{try{await local('delete');mostrar(undefined);aviso.textContent='Dispositivo esquecido.'}catch{aviso.textContent='Não foi possível esquecer este dispositivo.'}});
-local('get').then(mostrar).catch(()=>{});
+trava.addEventListener('submit',async e=>{e.preventDefault();const v=lerSenha(),av=document.getElementById('aviso2');av.textContent='Conferindo…';
+ if(await hashSenha(document.getElementById('senha').value,de64(v.s))!==v.h){av.textContent='Senha incorreta. Tente de novo.';return}
+ av.textContent='';document.getElementById('senha').value='';trava.hidden=true;form.hidden=false;if(chaveLocal)abrir(chaveLocal,false);else campo.focus()});
+document.getElementById('esqueci').onclick=()=>{refazer=true;trava.hidden=true;form.hidden=false;mostrar(undefined);esquecer.hidden=true;titulo.textContent='Digite o código de acesso para criar uma nova senha.';campo.focus()};
+local('get').then(mostrar).catch(()=>{}).finally(()=>{if(lerSenha()){form.hidden=true;trava.hidden=false;titulo.textContent='Digite sua senha para abrir o painel.';document.getElementById('senha').focus()}});
 })();
 </script></body></html>
