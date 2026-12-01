@@ -62,7 +62,7 @@ function mostrar(chave){
  instrucao.textContent=chave?'Este dispositivo está salvo. Toque em Entrar.':'Digite o código de acesso para abrir seu painel.';
 }
 async function baixar(){
- if(!pacote){const r=await fetch('./app.enc?v=0.2.1');if(!r.ok)throw Error('download');const bytes=new Uint8Array(await r.arrayBuffer());if(bytes.length<44)throw Error('download');pacote=bytes}
+ if(!pacote){const r=await fetch('./app.enc?v=0.3.0');if(!r.ok)throw Error('download');const bytes=new Uint8Array(await r.arrayBuffer());if(bytes.length<44)throw Error('download');pacote=bytes}
  return pacote;
 }
 async function abrir(chave,gravar){
