@@ -332,7 +332,7 @@ $('imprimir').onclick=()=>window.print();
 $('compartilhar').onclick=async()=>{
  const fim=add(semana,6),nome='folha-livia-'+iso(semana)+'-a-'+iso(fim)+'.html';
  const css=(document.getElementById('livia-css')||{}).textContent||'';
- const doc='<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Folha Lívia</title><style>body{margin:0;background:#fff}'+(css.match(/\.a4[^{]*\{[^}]*\}/g)||[]).join('')+'@media print{@page{size:A4 portrait}}</style></head><body><div class="a4">'+folhaHTML()+'</div></body></html>';
+ const doc='<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Folha Lívia</title><style>body{margin:0;background:#fff}'+(css.replace(/#livia /g,'').match(/\.a4[^{]*\{[^}]*\}/g)||[]).join('')+'@media print{@page{size:A4 portrait}}</style></head><body><div class="a4">'+folhaHTML()+'</div></body></html>';
  try{
   const f=new File([doc],nome,{type:'text/html'});
   if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Folha da Lívia'});return}
@@ -372,7 +372,7 @@ function rotulo(b,txt){
 function copiaItem(modelo,marca){
  const b=modelo.cloneNode(true);
  for(const el of [b,...b.querySelectorAll('*')])for(const a of [...el.attributes]){
-  if(/^(data-|aria-current|aria-pressed|aria-selected|onclick$|id$)/.test(a.name))el.removeAttribute(a.name)}
+  if(/^(data-|aria-current|aria-pressed|aria-selected|on|id$)/.test(a.name))el.removeAttribute(a.name)}
  b.classList.remove('on','active','ativo','atual','sel','selected','is-active','current');
  b.setAttribute(marca,'');b.setAttribute('aria-label','Lívia');b.removeAttribute('title');
  if(b.tagName==='A'){b.setAttribute('href','#');b.setAttribute('role','button')}else b.type='button';
